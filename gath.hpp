@@ -128,34 +128,55 @@ inline Vec2 normalize(Vec2 a) {
 struct Mat4 {
   Mat4() = default;
   Mat4(Vec4 a, Vec4 b, Vec4 c, Vec4 d) : cols{a, b, c, d} {}
-
   inline Vec4 operator[](int i) const { return cols[i]; }
   inline Vec4& operator[](int i) { return cols[i]; }
+
+  static inline Mat4 identity() {
+    return {
+      _mm_set_ss(1.0f),
+      _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
+      _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f),
+      _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f)
+    };
+  }
+
+  static inline Mat4 translate(Vec3 a) {
+    return {
+      _mm_set_ss(1.0f),
+      _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
+      _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f),
+      _mm_insert_ps(a.xmm, _mm_set_ss(1.0f), 0x30)
+    };
+  }
+  static inline Mat4 translate(float x, float y, float z) {
+    return translate(Vec3{x, y, z});
+  }
+
+  static inline Mat4 scale(Vec3 a) {
+    return {
+      _mm_insert_ps(a.xmm, a.xmm, 0x0E),
+      _mm_insert_ps(a.xmm, a.xmm, 0x5D),
+      _mm_insert_ps(a.xmm, a.xmm, 0xAB),
+      _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f)
+    };
+  }
+  static inline Mat4 scale(float x, float y, float z) {
+    return scale(Vec3{x, y, z});
+  }
 private:
   Vec4 cols[4];
 };
 inline Mat4 operator+(const Mat4& a, const Mat4& b) {
-  return {
-    _mm_add_ps(a[0].xmm, b[0].xmm),
-    _mm_add_ps(a[1].xmm, b[1].xmm),
-    _mm_add_ps(a[2].xmm, b[2].xmm),
-    _mm_add_ps(a[3].xmm, b[3].xmm)
-  };
+  return { a[0]+b[0], a[1]+b[1], a[2]+b[2], a[3]+b[3] };
 }
 inline Mat4 operator-(const Mat4& a, const Mat4& b) {
-  return {
-    _mm_sub_ps(a[0].xmm, b[0].xmm),
-    _mm_sub_ps(a[1].xmm, b[1].xmm),
-    _mm_sub_ps(a[2].xmm, b[2].xmm),
-    _mm_sub_ps(a[3].xmm, b[3].xmm)
-  };
+  return { a[0]-b[0], a[1]-b[1], a[2]-b[2], a[3]-b[3] };
 }
 inline Vec4 operator*(const Mat4& a, Vec4 b) {
   __m128 c = _mm_mul_ps(a[0].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(0, 0, 0, 0)));
-  c = _mm_add_ps(c, _mm_mul_ps(a[1].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(1, 1, 1, 1))));
-  c = _mm_add_ps(c, _mm_mul_ps(a[2].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(2, 2, 2, 2))));
-  c = _mm_add_ps(c, _mm_mul_ps(a[3].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(3, 3, 3, 3))));
-  return c;
+  c = _mm_fmadd_ps(a[1].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(1, 1, 1, 1)), c);
+  c = _mm_fmadd_ps(a[2].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(2, 2, 2, 2)), c);
+  return _mm_fmadd_ps(a[3].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(3, 3, 3, 3)), c);
 }
 inline Mat4 operator*(const Mat4& a, const Mat4& b) {
   return { a*b[0], a*b[1], a*b[2], a*b[3] };
@@ -171,5 +192,81 @@ inline Mat4 operator*(const Mat4& a, float b) {
 }
 inline Mat4 operator*(float a, const Mat4& b) {
   return b * a;
+}
+
+inline Mat4 transpose(const Mat4& a) {
+  __m128 a0, a1, a2, a3;
+  _MM_TRANSPOSE4_PS(a0, a1, a2, a3);
+  return { a0, a1, a2, a3 };
+}
+
+struct Mat3 {
+  Mat3() = default;
+  Mat3(Vec3 a, Vec3 b, Vec3 c) : cols{a, b, c} {}
+  inline Vec3 operator[](int i) const { return cols[i]; }
+  inline Vec3& operator[](int i) { return cols[i]; }
+
+  static inline Mat3 identity() {
+    return {
+      _mm_set_ss(1.0f),
+      _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
+      _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f),
+    };
+  }
+
+  static inline Mat3 translate(Vec2 a) {
+    return {
+      _mm_set_ss(1.0f),
+      _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
+      _mm_set_ps(0.0f, 1.0f, a.y(), a.x())
+    };
+  }
+  static inline Mat3 translate(float x, float y) {
+    return translate(Vec2{x, y});
+  }
+
+  static inline Mat3 scale(Vec2 a) {
+    return {
+      _mm_set_ss(a.x()),
+      _mm_set_ps(0.0f, 0.0f, a.y(), 0.0f),
+      _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f)
+    };
+  }
+  static inline Mat3 scale(float x, float y) {
+    return scale(Vec2{x, y});
+  }
+
+  static inline Mat3 scale(Vec3 a) {
+    return {
+      _mm_insert_ps(a.xmm, a.xmm, 0x0E),
+      _mm_insert_ps(a.xmm, a.xmm, 0x5D),
+      _mm_insert_ps(a.xmm, a.xmm, 0xAB)
+    };
+  }
+  static inline Mat3 scale(float x, float y, float z) {
+    return scale(Vec3{x, y, z});
+  }
+private:
+  Vec3 cols[3];
+};
+inline Mat3 operator+(const Mat3& a, const Mat3& b) {
+  return { a[0]+b[0], a[1]+b[1], a[2]+b[2] };
+}
+inline Mat3 operator-(const Mat3& a, const Mat3& b) {
+  return { a[0]-b[0], a[1]-b[1], a[2]-b[2] };
+}
+inline Vec3 operator*(const Mat3& a, Vec3 b) {
+  __m128 c = _mm_mul_ps(a[0].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(0, 0, 0, 0)));
+  c = _mm_fmadd_ps(a[1].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(1, 1, 1, 1)), c);
+  return _mm_fmadd_ps(a[2].xmm, _mm_shuffle_ps(b.xmm, b.xmm, _MM_SHUFFLE(2, 2, 2, 2)), c);
+}
+inline Mat3 operator*(const Mat3& a, const Mat3& b) {
+  return { a*b[0], a*b[1], a*b[2] };
+}
+
+inline Mat3 transpose(const Mat3& a) {
+  __m128 a0, a1, a2, b = _mm_setzero_ps();
+  _MM_TRANSPOSE4_PS(a0, a1, a2, b);
+  return { a0, a1, a2 };
 }
 #endif
