@@ -6,9 +6,9 @@
 #include <immintrin.h>
 struct Vec4 {
   __m128 xmm;
-  Vec4() = default;
-  Vec4(__m128 xmm) : xmm(xmm) {}
-  Vec4(float x, float y, float z, float w) : xmm(_mm_set_ps(w, z, y, x)) {}
+  Vec4() noexcept = default;
+  Vec4(__m128 xmm) noexcept : xmm(xmm) {}
+  Vec4(float x, float y, float z, float w) noexcept : xmm(_mm_set_ps(w, z, y, x)) {}
   inline float x() const noexcept { return _mm_cvtss_f32(xmm); }
   inline float y() const noexcept {
     return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 1)));
@@ -49,9 +49,9 @@ inline Vec4 normalize(Vec4 a) noexcept {
 
 struct Vec3 {
   __m128 xmm;
-  Vec3() = default;
-  Vec3(__m128 xmm) : xmm(xmm) {}
-  Vec3(float x, float y, float z) : xmm(_mm_set_ps(0.0f, z, y, x)) {}
+  Vec3() noexcept = default;
+  Vec3(__m128 xmm) noexcept : xmm(xmm) {}
+  Vec3(float x, float y, float z) noexcept : xmm(_mm_set_ps(0.0f, z, y, x)) {}
   inline float x() const noexcept { return _mm_cvtss_f32(xmm); }
   inline float y() const noexcept {
     return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 1)));
@@ -95,8 +95,8 @@ inline Vec3 normalize(Vec3 a) noexcept {
 }
 
 struct Vec2 {
-  Vec2() = default;
-  Vec2(float x, float y) : _x(x), _y(y) {}
+  Vec2() noexcept = default;
+  Vec2(float x, float y) noexcept : _x(x), _y(y) {}
   inline float x() const noexcept { return _x; }
   inline float y() const noexcept { return _y; }
 private:
@@ -126,8 +126,8 @@ inline Vec2 normalize(Vec2 a) noexcept {
 }
 
 struct alignas(64) Mat4 {
-  Mat4() = default;
-  Mat4(Vec4 a, Vec4 b, Vec4 c, Vec4 d) : cols{a, b, c, d} {}
+  Mat4() noexcept = default;
+  Mat4(Vec4 a, Vec4 b, Vec4 c, Vec4 d) noexcept : cols{a, b, c, d} {}
   inline Vec4 operator[](int i) const noexcept { return cols[i]; }
   inline Vec4& operator[](int i) noexcept { return cols[i]; }
 
@@ -149,7 +149,7 @@ struct alignas(64) Mat4 {
       _mm_set_ss(1.0f),
       _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
       _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f),
-      _mm_setr_ps(x, y, z, 1.0f),
+      _mm_set_ps(1.0f, z, y, x)
     };
   }
 
@@ -211,13 +211,13 @@ inline Mat4 transpose(const Mat4& a) noexcept {
   return { a0, a1, a2, a3 };
 }
 
-struct alignas(64) Mat3 {
-  Mat3() = default;
-  Mat3(Vec3 a, Vec3 b, Vec3 c) : cols{a, b, c} {}
+struct Mat3 {
+  Mat3() noexcept = default;
+  Mat3(Vec3 a, Vec3 b, Vec3 c) noexcept : cols{a, b, c} {}
   inline Vec3 operator[](int i) const noexcept { return cols[i]; }
   inline Vec3& operator[](int i) noexcept { return cols[i]; }
 
-  alignas(64) static const Mat3 IDENTITY;
+  static const Mat3 IDENTITY;
   static inline Mat3 identity() noexcept {
     return IDENTITY;
   }
