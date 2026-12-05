@@ -9,16 +9,10 @@ struct Vec4 {
   Vec4() noexcept = default;
   Vec4(__m128 xmm) noexcept : xmm(xmm) {}
   Vec4(float x, float y, float z, float w) noexcept : xmm(_mm_set_ps(w, z, y, x)) {}
-  inline float x() const noexcept { return _mm_cvtss_f32(xmm); }
-  inline float y() const noexcept {
-    return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 1)));
-  }
-  inline float z() const noexcept {
-    return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 2)));
-  }
-  inline float w() const noexcept {
-    return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 3)));
-  }
+  float x() const noexcept { return _mm_cvtss_f32(xmm); }
+  float y() const noexcept { return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 1))); }
+  float z() const noexcept { return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 2))); }
+  float w() const noexcept { return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 3))); }
 };
 inline Vec4 operator+(Vec4  a, Vec4  b) noexcept { return _mm_add_ps(a.xmm, b.xmm); }
 inline Vec4 operator-(Vec4  a, Vec4  b) noexcept { return _mm_sub_ps(a.xmm, b.xmm); }
@@ -52,13 +46,9 @@ struct Vec3 {
   Vec3() noexcept = default;
   Vec3(__m128 xmm) noexcept : xmm(xmm) {}
   Vec3(float x, float y, float z) noexcept : xmm(_mm_set_ps(0.0f, z, y, x)) {}
-  inline float x() const noexcept { return _mm_cvtss_f32(xmm); }
-  inline float y() const noexcept {
-    return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 1)));
-  }
-  inline float z() const noexcept {
-    return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 2)));
-  }
+  float x() const noexcept { return _mm_cvtss_f32(xmm); }
+  float y() const noexcept { return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 1))); }
+  float z() const noexcept { return _mm_cvtss_f32(_mm_shuffle_ps(xmm, xmm, _MM_SHUFFLE(0, 0, 0, 2))); }
 };
 inline Vec3 operator+(Vec3  a, Vec3  b) noexcept { return _mm_add_ps(a.xmm, b.xmm); }
 inline Vec3 operator-(Vec3  a, Vec3  b) noexcept { return _mm_sub_ps(a.xmm, b.xmm); }
@@ -97,8 +87,8 @@ inline Vec3 normalize(Vec3 a) noexcept {
 struct Vec2 {
   Vec2() noexcept = default;
   Vec2(float x, float y) noexcept : _x(x), _y(y) {}
-  inline float x() const noexcept { return _x; }
-  inline float y() const noexcept { return _y; }
+  float x() const noexcept { return _x; }
+  float y() const noexcept { return _y; }
 private:
   float _x, _y;
 };
@@ -128,15 +118,13 @@ inline Vec2 normalize(Vec2 a) noexcept {
 struct alignas(64) Mat4 {
   Mat4() noexcept = default;
   Mat4(Vec4 a, Vec4 b, Vec4 c, Vec4 d) noexcept : cols{a, b, c, d} {}
-  inline Vec4 operator[](int i) const noexcept { return cols[i]; }
-  inline Vec4& operator[](int i) noexcept { return cols[i]; }
+  Vec4 operator[](int i) const noexcept { return cols[i]; }
+  Vec4& operator[](int i) noexcept { return cols[i]; }
 
   alignas(64) static const Mat4 IDENTITY; 
-  static inline Mat4 identity() noexcept {
-    return IDENTITY;
-  }
+  static Mat4 identity() noexcept { return IDENTITY; }
 
-  static inline Mat4 translate(Vec3 a) noexcept {
+  static Mat4 translate(Vec3 a) noexcept {
     return {
       _mm_set_ss(1.0f),
       _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
@@ -144,7 +132,7 @@ struct alignas(64) Mat4 {
       _mm_insert_ps(a.xmm, _mm_set_ss(1.0f), 0x30)
     };
   }
-  static inline Mat4 translate(float x, float y, float z) noexcept {
+  static Mat4 translate(float x, float y, float z) noexcept {
     return {
       _mm_set_ss(1.0f),
       _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
@@ -153,7 +141,7 @@ struct alignas(64) Mat4 {
     };
   }
 
-  static inline Mat4 scale(Vec3 a) noexcept {
+  static Mat4 scale(Vec3 a) noexcept {
     return {
       _mm_insert_ps(a.xmm, a.xmm, 0x0E),
       _mm_insert_ps(a.xmm, a.xmm, 0x5D),
@@ -161,7 +149,7 @@ struct alignas(64) Mat4 {
       _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f)
     };
   }
-  static inline Mat4 scale(float x, float y, float z) noexcept {
+  static Mat4 scale(float x, float y, float z) noexcept {
     return {
       _mm_set_ss(x),
       _mm_set_ps(0.0f, 0.0f, y, 0.0f),
@@ -198,7 +186,7 @@ inline Mat4 operator*(const Mat4& a, float b) noexcept {
 }
 inline Mat4 operator*(float a, const Mat4& b) noexcept { return b * a; }
 
-const inline Mat4 Mat4::IDENTITY = {
+alignas(64) const inline Mat4 Mat4::IDENTITY = {
   _mm_set_ss(1.0f),
   _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
   _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f),
@@ -214,40 +202,38 @@ inline Mat4 transpose(const Mat4& a) noexcept {
 struct Mat3 {
   Mat3() noexcept = default;
   Mat3(Vec3 a, Vec3 b, Vec3 c) noexcept : cols{a, b, c} {}
-  inline Vec3 operator[](int i) const noexcept { return cols[i]; }
-  inline Vec3& operator[](int i) noexcept { return cols[i]; }
+  Vec3 operator[](int i) const noexcept { return cols[i]; }
+  Vec3& operator[](int i) noexcept { return cols[i]; }
 
   static const Mat3 IDENTITY;
-  static inline Mat3 identity() noexcept {
-    return IDENTITY;
-  }
+  static Mat3 identity() noexcept { return IDENTITY; }
 
-  static inline Mat3 translate(float x, float y) noexcept {
+  static Mat3 translate(float x, float y) noexcept {
     return {
       _mm_set_ss(1.0f),
       _mm_set_ps(0.0f, 0.0f, 1.0f, 0.0f),
       _mm_set_ps(0.0f, 1.0f, y, x)
     };
   }
-  static inline Mat3 translate(Vec2 a) noexcept { return translate(a.x(), a.y()); }
+  static Mat3 translate(Vec2 a) noexcept { return translate(a.x(), a.y()); }
 
-  static inline Mat3 scale(float x, float y) noexcept {
+  static Mat3 scale(float x, float y) noexcept {
     return {
       _mm_set_ss(x),
       _mm_set_ps(0.0f, 0.0f, y, 0.0f),
       _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f)
     };
   }
-  static inline Mat3 scale(Vec2 a) noexcept { return scale(a.x(), a.y()); }
+  static Mat3 scale(Vec2 a) noexcept { return scale(a.x(), a.y()); }
 
-  static inline Mat3 scale(Vec3 a) noexcept {
+  static Mat3 scale(Vec3 a) noexcept {
     return {
       _mm_insert_ps(a.xmm, a.xmm, 0x0E),
       _mm_insert_ps(a.xmm, a.xmm, 0x5D),
       _mm_insert_ps(a.xmm, a.xmm, 0xAB)
     };
   }
-  static inline Mat3 scale(float x, float y, float z) noexcept {
+  static Mat3 scale(float x, float y, float z) noexcept {
     return {
       _mm_set_ss(x),
       _mm_set_ps(0.0f, 0.0f, y, 0.0f),
