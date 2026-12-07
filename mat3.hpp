@@ -1,6 +1,7 @@
 #ifndef MAT3_HPP
 #define MAT3_HPP
 #include <immintrin.h>
+#include <cmath>
 #include "vec3.hpp"
 #include "vec2.hpp"
 
@@ -46,6 +47,24 @@ namespace gath {
         _mm_set_ps(0.0f, z, 0.0f, 0.0f)
       };
     }
+
+    // axis is a unit vector
+    static Mat3 rotate(Vec3 axis, float rad) {
+      float sn = std::sin(rad), cs = std::cos(rad);
+      __m128 a = _mm_set1_ps(cs); 
+      __m128 b = _mm_mul_ps(axis.xmm, _mm_sub_ps(_mm_set1_ps(1.0f), a));
+      a = _mm_fmadd_ps(b, axis.xmm, a);
+      __m128 c = _mm_mul_ps(_mm_shuffle_ps(axis.xmm, axis.xmm, _MM_SHUFFLE(0, 1, 0, 2)), _mm_set1_ps(sn));
+      __m128 d = _mm_shuffle_ps(axis.xmm, axis.xmm, _MM_SHUFFLE(0, 0, 2, 1));
+      __m128 e = _mm_fmadd_ps(b, d, c);
+      e = _mm_shuffle_ps(e, e, _MM_SHUFFLE(0, 1, 0, 2));
+      d = _mm_fmsub_ps(b, d, c);
+      return {
+        _mm_blend_ps(_mm_blend_ps(e, a, 0b0001), d, 0b0100),
+        _mm_blend_ps(_mm_blend_ps(e, a, 0b0010), d, 0b0001),
+        _mm_blend_ps(_mm_blend_ps(e, a, 0b0100), d, 0b0010)
+      };
+   }
   private:
     Vec3 cols[3];
   };

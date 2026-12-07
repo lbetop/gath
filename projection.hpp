@@ -31,7 +31,7 @@ namespace gath {
   }
 
   inline Mat4 perspective(float fov, float a_r, float n, float f) noexcept {
-    float ct = 1.0f/tanf(fov/2.0f), n_f = 1.0f/(n-f);
+    float ct = 1.0f/std::tan(fov/2.0f), n_f = 1.0f/(n-f);
     return {
       _mm_set_ss(ct/a_r),
       _mm_set_ps(0.0f, 0.0f, ct, 0.0f),
