@@ -50,7 +50,7 @@ namespace gath {
     }
 
     // axis is a unit vector
-    static Mat4 rotate(Vec3 axis, float rad) {
+    static Mat4 rotate(Vec3 axis, float rad) noexcept {
       float sn = std::sin(rad), cs = std::cos(rad);
       __m128 a = _mm_set1_ps(cs); 
       __m128 b = _mm_mul_ps(axis.xmm, _mm_sub_ps(_mm_set1_ps(1.0f), a));

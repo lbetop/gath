@@ -32,10 +32,12 @@ namespace gath {
     __m128 b = _mm_mul_ps(a.xmm, a.xmm);
     b = _mm_add_ps(b, _mm_shuffle_ps(b, b, _MM_SHUFFLE(1, 0, 3, 2)));
     b = _mm_add_ps(b, _mm_shuffle_ps(b, b, _MM_SHUFFLE(0, 1, 0, 1)));
-    __m128 c = _mm_cmpgt_ps(b, _mm_setzero_ps());
-    // newton
-    b = _mm_mul_ps(a.xmm, _mm_rsqrt_ps(b));
-    return _mm_and_ps(b, c);
+    __m128 c = _mm_cmpgt_ps(b, _mm_set1_ps(1e-12f));
+    __m128 d = _mm_rsqrt_ps(b);
+    __m128 e = _mm_mul_ps(_mm_set1_ps(0.5f), b);
+    e = _mm_fnmadd_ps(_mm_mul_ps(e, d), d, _mm_set1_ps(1.5f));
+    e = _mm_mul_ps(e, d);
+    return _mm_and_ps(_mm_mul_ps(a.xmm, e), c);
   }
 }
 #endif
